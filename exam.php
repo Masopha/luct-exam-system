@@ -26,19 +26,22 @@ $questions = json_decode($exam['questions'], true);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($exam['name']) ?></title>
     <link rel="stylesheet" href="css/style.css">
-    <script>
-        let timeLeft = <?= $exam['duration'] * 60 ?>;
-        const timer = setInterval(() => {
-            timeLeft--;
-            const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
-            const s = String(timeLeft%60).padStart(2,'0');
-            document.getElementById('timer').textContent = m + ':' + s;
-            if (timeLeft <= 0) {
-                clearInterval(timer);
-                document.getElementById('examForm').submit();
-            }
-        }, 1000);
-    </script>
+<script>
+    let timeLeft = <?= $exam['duration'] * 60 ?>;
+    let timeTaken = 0;
+    const timer = setInterval(() => {
+        timeLeft--;
+        timeTaken++;
+        const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+        const s = String(timeLeft%60).padStart(2,'0');
+        document.getElementById('timer').textContent = m + ':' + s;
+        document.getElementById('timeTaken').value = Math.floor(timeTaken / 60);
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.getElementById('examForm').submit();
+        }
+    }, 1000);
+</script>
 </head>
 <body>
     <header>
@@ -61,6 +64,7 @@ $questions = json_decode($exam['questions'], true);
             </div>
 
             <form id="examForm" method="POST" action="submit_exam.php">
+                <input type="hidden" name="timeTaken" id="timeTaken" value="0">
                 <input type="hidden" name="examId" value="<?= $examId ?>">
                 <?php foreach ($questions as $i => $q): ?>
                     <div class="question-form">
